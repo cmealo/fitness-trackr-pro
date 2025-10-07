@@ -1,45 +1,49 @@
+// src/auth/Register.jsx
 import { useState } from "react";
 import { useAuth } from "./AuthContext";
-import { usePage } from "../layout/PageContext";
+import { useNavigate, Link } from "react-router-dom";
 
 /** A form that allows users to register for a new account */
 export default function Register() {
   const { register } = useAuth();
-  const { setPage } = usePage();
+  const navigate = useNavigate();
 
   const [error, setError] = useState(null);
 
   const tryRegister = async (formData) => {
     setError(null);
-
-    const username = formData.get("username");
-    const password = formData.get("password");
     try {
-      await register({ username, password });
-      setPage("activities");
+      await register(formData);
+      navigate("/activities");
     } catch (e) {
-      setError(e.message);
+      setError(e.message || "Register failed");
     }
+  };
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    const formData = Object.fromEntries(new FormData(e.currentTarget));
+    tryRegister(formData);
   };
 
   return (
     <>
-      <h1>Register for an account</h1>
-      <form action={tryRegister}>
+      <h1>Register</h1>
+      <form onSubmit={onSubmit}>
         <label>
           Username
-          <input type="text" name="username" required />
+          <input name="username" required />
         </label>
         <label>
           Password
-          <input type="password" name="password" required />
+          <input name="password" type="password" required />
         </label>
-        <button>Register</button>
-        {error && <p role="alert">{error}</p>}
+        <button>Create Account</button>
       </form>
-      <a onClick={() => setPage("login")}>
-        Already have an account? Log in here.
-      </a>
+      {error && <p role="alert">{error}</p>}
+      <p>
+        Already have an account? <Link to="/login">Log in</Link>
+      </p>
     </>
   );
 }
