@@ -6,21 +6,28 @@ const BASE = "https://fitnesstrac-kr.herokuapp.com/api";
 export default function RoutineDetailPage() {
   const { id } = useParams();
   const routineId = Number(id);
-  const navigate = useNavigate();
   const token = localStorage.getItem("token");
+  const navigate = useNavigate();
 
+  // data
   const [routines, setRoutines] = useState([]);
   const [activities, setActivities] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
+  // load-state
+  const [loading, setLoading] = useState(true);
+  const [pageError, setPageError] = useState("");
+
+  // add-set form
   const [activityId, setActivityId] = useState("");
   const [count, setCount] = useState(8);
-  const [setError, setSetError] = useState("");
+  const [addSetError, setAddSetError] = useState("");
   const [adding, setAdding] = useState(false);
 
-  const [deleteError, setDeleteError] = useState("");
-  const [deleting, setDeleting] = useState(false);
+  // delete routine
+  const [deletingRoutine, setDeletingRoutine] = useState(false);
+  const [deleteRoutineError, setDeleteRoutineError] = useState("");
+
+  // delete set
   const [deletingSetId, setDeletingSetId] = useState(null);
 
   const routine = useMemo(
@@ -35,13 +42,13 @@ export default function RoutineDetailPage() {
         fetch(`${BASE}/routines`),
         fetch(`${BASE}/activities`),
       ]);
-      if (!rRes.ok || !aRes.ok) throw new Error("Load failed");
+      if (!rRes.ok || !aRes.ok) throw new Error("Failed to load data");
       const [rData, aData] = await Promise.all([rRes.json(), aRes.json()]);
       setRoutines(rData);
       setActivities(aData);
-      setError("");
+      setPageError("");
     } catch (e) {
-      setError(e.message || "Failed to load");
+      setPageError(e.message || "Failed to load");
     } finally {
       setLoading(false);
     }
@@ -51,7 +58,7 @@ export default function RoutineDetailPage() {
     load();
   }, []);
 
-  async function addSet(e) {
+  async function onAddSet(e) {
     e.preventDefault();
     if (!token) return;
     setAdding(true);
@@ -74,16 +81,16 @@ export default function RoutineDetailPage() {
       }
       setActivityId("");
       setCount(8);
-      setSetError("");
-      await load();
+      setAddSetError("");
+      await load(); // refresh sets
     } catch (e) {
-      setSetError(e.message || "Add set failed");
+      setAddSetError(e.message || "Add set failed");
     } finally {
       setAdding(false);
     }
   }
 
-  async function deleteSet(setId) {
+  async function onDeleteSet(setId) {
     if (!token) return;
     setDeletingSetId(setId);
     try {
@@ -97,15 +104,16 @@ export default function RoutineDetailPage() {
       }
       await load();
     } catch (e) {
+      // simple alert for per-row error; keeps UI minimal
       alert(e.message || "Delete set failed");
     } finally {
       setDeletingSetId(null);
     }
   }
 
-  async function deleteRoutine() {
+  async function onDeleteRoutine() {
     if (!token) return;
-    setDeleting(true);
+    setDeletingRoutine(true);
     try {
       const res = await fetch(`${BASE}/routines/${routineId}`, {
         method: "DELETE",
@@ -117,14 +125,14 @@ export default function RoutineDetailPage() {
       }
       navigate("/routines");
     } catch (e) {
-      setDeleteError(e.message || "Delete routine failed");
+      setDeleteRoutineError(e.message || "Delete routine failed");
     } finally {
-      setDeleting(false);
+      setDeletingRoutine(false);
     }
   }
 
   if (loading) return <p>Loading…</p>;
-  if (error) return <p className="error">{error}</p>;
+  if (pageError) return <p className="error">{pageError}</p>;
   if (!routine) {
     return (
       <div className="stack">
@@ -137,6 +145,7 @@ export default function RoutineDetailPage() {
   return (
     <div className="stack">
       <Link to="/routines">← Back</Link>
+
       <h1>{routine.name}</h1>
       <p>
         <em>Goal:</em> {routine.goal}
@@ -147,10 +156,12 @@ export default function RoutineDetailPage() {
 
       {token && (
         <div className="row gap">
-          <button onClick={deleteRoutine} disabled={deleting}>
+          <button onClick={onDeleteRoutine} disabled={deletingRoutine}>
             Delete Routine
           </button>
-          {deleteError && <span className="error">{deleteError}</span>}
+          {deleteRoutineError && (
+            <span className="error">{deleteRoutineError}</span>
+          )}
         </div>
       )}
 
@@ -169,7 +180,7 @@ export default function RoutineDetailPage() {
               </div>
               {token && (
                 <button
-                  onClick={() => deleteSet(s.id)}
+                  onClick={() => onDeleteSet(s.id)}
                   disabled={deletingSetId === s.id}
                 >
                   Delete Set
@@ -183,7 +194,7 @@ export default function RoutineDetailPage() {
       )}
 
       {token && (
-        <form onSubmit={addSet} className="card">
+        <form onSubmit={onAddSet} className="card">
           <h3>Add Set</h3>
           <label>
             Activity
@@ -215,7 +226,7 @@ export default function RoutineDetailPage() {
           </label>
 
           <button disabled={adding}>Add Set</button>
-          {setError && <p className="error">{setError}</p>}
+          {addSetError && <p className="error">{addSetError}</p>}
         </form>
       )}
     </div>
