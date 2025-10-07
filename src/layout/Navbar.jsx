@@ -1,21 +1,43 @@
+// src/layout/Navbar.jsx
+import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { usePage } from "./PageContext";
 
 /** Navbar with site navigation links */
 export default function Navbar() {
   const { token, logout } = useAuth();
-  const { setPage } = usePage();
+  const navigate = useNavigate();
+
+  const linkClass = ({ isActive }) =>
+    isActive ? "nav-link active" : "nav-link";
+
   return (
     <header>
       <p>Fitness Trackr</p>
-      <nav>
-        <a onClick={() => setPage("activities")}>Activities</a>
+      <nav className="row gap">
+        <NavLink to="/activities" className={linkClass}>
+          Activities
+        </NavLink>
+        <NavLink to="/routines" className={linkClass}>
+          Routines
+        </NavLink>
+
         {token ? (
-          <a onClick={() => logout()}>Log out</a>
+          <button
+            onClick={() => {
+              logout();
+              navigate("/activities");
+            }}
+          >
+            Log out
+          </button>
         ) : (
           <>
-            <a onClick={() => setPage("register")}>Register</a>
-            <a onClick={() => setPage("login")}>Login</a>
+            <NavLink to="/register" className={linkClass}>
+              Register
+            </NavLink>
+            <NavLink to="/login" className={linkClass}>
+              Login
+            </NavLink>
           </>
         )}
       </nav>

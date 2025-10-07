@@ -1,11 +1,13 @@
-import Navbar from "./Navbar";
+import { Outlet } from "react-router-dom";
+import Navbar from "./Navbar"; // path is "./Navbar" if both files are in /layout
 
-/** The shared layout for all pages of the app */
-export default function Layout({ children }) {
+export default function Layout() {
   return (
     <>
       <Navbar />
-      <main>{children}</main>
+      <main>
+        <Outlet />
+      </main>
     </>
   );
 }

@@ -1,43 +1,40 @@
 import { useState } from "react";
 import { useAuth } from "./AuthContext";
-import { usePage } from "../layout/PageContext";
+import { useNavigate, Link } from "react-router-dom";
 
-/** A form that allows users to log into an existing account. */
 export default function Login() {
   const { login } = useAuth();
-  const { setPage } = usePage();
-
+  const navigate = useNavigate();
   const [error, setError] = useState(null);
 
-  const tryLogin = async (formData) => {
-    setError(null);
-
-    const username = formData.get("username");
-    const password = formData.get("password");
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    const formData = Object.fromEntries(new FormData(e.currentTarget));
     try {
-      await login({ username, password });
-      setPage("activities");
+      setError(null);
+      await login(formData);
+      navigate("/activities");
     } catch (e) {
-      setError(e.message);
+      setError(e.message || "Login failed");
     }
   };
 
   return (
-    <>
-      <h1>Log in to your account</h1>
-      <form action={tryLogin}>
+    <div className="stack">
+      <h1>Login</h1>
+      <form onSubmit={onSubmit} className="card">
         <label>
-          Username
-          <input type="text" name="username" required />
+          Username <input name="username" required />
         </label>
         <label>
-          Password
-          <input type="password" name="password" required />
+          Password <input name="password" type="password" required />
         </label>
-        <button>Login</button>
-        {error && <p role="alert">{error}</p>}
+        <button>Log in</button>
       </form>
-      <a onClick={() => setPage("register")}>Need an account? Register here.</a>
-    </>
+      {error && <p className="error">{error}</p>}
+      <p>
+        New here? <Link to="/register">Create an account</Link>
+      </p>
+    </div>
   );
 }

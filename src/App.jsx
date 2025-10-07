@@ -1,21 +1,45 @@
-import { usePage } from "./layout/PageContext";
+// src/App.jsx
+import { Routes, Route, Navigate } from "react-router-dom";
+import Layout from "./layout/Layout";
 
+// Pages
+import ActivitiesPage from "./activities/ActivitiesPage";
+import ActivityDetailPage from "./activities/ActivityDetailPage";
 import Register from "./auth/Register";
 import Login from "./auth/Login";
-import ActivitiesPage from "./activities/ActivitiesPage";
-import Error404 from "./Error404.jsx";
+import RoutinesPage from "./routines/RoutinesPage";
+import RoutineDetailPage from "./routines/RoutineDetailPage";
 
-/**
- * Fitness Trackr is a platform where fitness enthusiasts can share their workouts and
- * discover new routines. Anyone can browse the site and make an account, and users with an
- * account will be able to upload and manage their own activities.
- */
+function Error404() {
+  return <h2>404 — Page Not Found</h2>;
+}
+
 export default function App() {
-  const { page } = usePage();
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        {/* Index (root) */}
+        <Route index element={<ActivitiesPage />} />
+        {/* Also handle explicit "/" */}
+        <Route path="/" element={<Navigate to="/activities" replace />} />
 
-  if (page === "register") return <Register />;
-  if (page === "login") return <Login />;
-  if (page === "activities") return <ActivitiesPage />;
+        {/* Activities */}
+        <Route path="activities" element={<ActivitiesPage />} />
+        <Route path="activities/:id" element={<ActivityDetailPage />} />
 
-  return <Error404 />;
+        {/* Routines */}
+        <Route path="routines">
+          <Route index element={<RoutinesPage />} />
+          <Route path=":id" element={<RoutineDetailPage />} />
+        </Route>
+
+        {/* Auth */}
+        <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
+
+        {/* 404 fallback */}
+        <Route path="*" element={<Error404 />} />
+      </Route>
+    </Routes>
+  );
 }

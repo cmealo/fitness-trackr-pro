@@ -1,26 +1,42 @@
 import { useState, useEffect } from "react";
-import { getActivities } from "../api/activities";
+import { Link } from "react-router-dom";
 
-import ActivityList from "./ActivityList";
-import ActivityForm from "./ActivityForm";
+const BASE = "https://fitnesstrac-kr.herokuapp.com/api";
 
 export default function ActivitiesPage() {
   const [activities, setActivities] = useState([]);
-
-  const syncActivities = async () => {
-    const data = await getActivities();
-    setActivities(data);
-  };
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState("");
 
   useEffect(() => {
-    syncActivities();
+    (async () => {
+      try {
+        const res = await fetch(`${BASE}/activities`);
+        if (!res.ok) throw new Error("Failed to load activities");
+        const data = await res.json();
+        setActivities(data);
+        setErr("");
+      } catch (e) {
+        setErr(e.message || "Failed to load");
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
+  if (loading) return <p>Loading…</p>;
+  if (err) return <p className="error">{err}</p>;
+
   return (
-    <>
+    <section className="stack">
       <h1>Activities</h1>
-      <ActivityList activities={activities} syncActivities={syncActivities} />
-      <ActivityForm syncActivities={syncActivities} />
-    </>
+      <ul className="list">
+        {activities.map((a) => (
+          <li key={a.id} className="card">
+            <Link to={`/activities/${a.id}`}>{a.name}</Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
