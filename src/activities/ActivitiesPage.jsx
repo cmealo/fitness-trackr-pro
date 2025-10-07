@@ -33,10 +33,7 @@ export default function ActivitiesPage() {
       <ul className="list">
         {activities.map((a) => (
           <li key={a.id} className="card">
-            <h3>
-              <Link to={`/activities/${a.id}`}>{a.name}</Link>
-            </h3>
-            <p>{a.description}</p>
+            <Link to={`/activities/${a.id}`}>{a.name}</Link>
           </li>
         ))}
       </ul>

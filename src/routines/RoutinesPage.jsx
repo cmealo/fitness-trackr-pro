@@ -90,12 +90,8 @@ export default function RoutinesPage() {
 
       <ul className="list">
         {routines.map((r) => (
-          <li key={r.id} className="card">
-            <Link to={`/routines/${r.id}`}>
-              <strong>{r.name}</strong>
-            </Link>
-            <div>Goal: {r.goal}</div>
-            <div>By: {r.creatorName}</div>
+          <li key={r.id}>
+            <Link to={`/routines/${r.id}`}>{r.name}</Link>
           </li>
         ))}
       </ul>
