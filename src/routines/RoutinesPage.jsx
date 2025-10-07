@@ -7,11 +7,11 @@ export default function RoutinesPage() {
   const token = localStorage.getItem("token");
   const [routines, setRoutines] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [pageError, setPageError] = useState("");
 
   const [name, setName] = useState("");
   const [goal, setGoal] = useState("");
-  const [formError, setFormError] = useState("");
+  const [createError, setCreateError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function load() {
@@ -21,9 +21,9 @@ export default function RoutinesPage() {
       if (!res.ok) throw new Error("Failed to fetch routines");
       const data = await res.json();
       setRoutines(data);
-      setError("");
+      setPageError("");
     } catch (e) {
-      setError(e.message || "Failed to load");
+      setPageError(e.message || "Failed to load");
     } finally {
       setLoading(false);
     }
@@ -33,7 +33,7 @@ export default function RoutinesPage() {
     load();
   }, []);
 
-  async function createRoutine(e) {
+  async function onCreate(e) {
     e.preventDefault();
     if (!token) return;
     setSubmitting(true);
@@ -48,28 +48,28 @@ export default function RoutinesPage() {
       });
       if (!res.ok) {
         const t = await res.text().catch(() => "");
-        throw new Error(t || "Create failed");
+        throw new Error(t || "Create routine failed");
       }
       setName("");
       setGoal("");
-      setFormError("");
+      setCreateError("");
       await load();
     } catch (e) {
-      setFormError(e.message || "Create failed");
+      setCreateError(e.message || "Create routine failed");
     } finally {
       setSubmitting(false);
     }
   }
 
   if (loading) return <p>Loading…</p>;
-  if (error) return <p className="error">{error}</p>;
+  if (pageError) return <p className="error">{pageError}</p>;
 
   return (
     <div className="stack">
       <h1>Routines</h1>
 
       {token && (
-        <form onSubmit={createRoutine} className="card">
+        <form onSubmit={onCreate} className="card">
           <h2>Create Routine</h2>
           <label>
             Name
@@ -88,7 +88,7 @@ export default function RoutinesPage() {
             />
           </label>
           <button disabled={submitting}>Create</button>
-          {formError && <p className="error">{formError}</p>}
+          {createError && <p className="error">{createError}</p>}
         </form>
       )}
 
