@@ -1,28 +1,16 @@
-// src/activities/ActivityList.jsx
 import { Link } from "react-router-dom";
-import { useAuth } from "../auth/AuthContext";
 
-export default function ActivityList({ activities /*, syncActivities*/ }) {
+export default function ActivityList({ activities }) {
   return (
     <ul>
-      {activities.map((activity) => (
-        <ActivityListItem key={activity.id} activity={activity} />
+      {activities.map((a) => (
+        <li key={a.id}>
+          <h3>
+            <Link to={`/activities/${a.id}`}>{a.name}</Link>
+          </h3>
+          <p>{a.description}</p>
+        </li>
       ))}
     </ul>
-  );
-}
-
-function ActivityListItem({ activity }) {
-  const { token } = useAuth(); // you might use this to conditionally show things later
-
-  return (
-    <li>
-      <h3>
-        <Link to={`/activities/${activity.id}`}>{activity.name}</Link>
-      </h3>
-      <p>{activity.description}</p>
-      {/* Delete button now lives on the single-activity page per rubric */}
-      {token ? null : null}
-    </li>
   );
 }

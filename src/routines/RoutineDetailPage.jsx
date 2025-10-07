@@ -9,25 +9,18 @@ export default function RoutineDetailPage() {
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
 
-  // data
   const [routines, setRoutines] = useState([]);
   const [activities, setActivities] = useState([]);
-
-  // load-state
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState("");
 
-  // add-set form
   const [activityId, setActivityId] = useState("");
   const [count, setCount] = useState(8);
   const [addSetError, setAddSetError] = useState("");
   const [adding, setAdding] = useState(false);
 
-  // delete routine
   const [deletingRoutine, setDeletingRoutine] = useState(false);
   const [deleteRoutineError, setDeleteRoutineError] = useState("");
-
-  // delete set
   const [deletingSetId, setDeletingSetId] = useState(null);
 
   const routine = useMemo(
@@ -43,9 +36,8 @@ export default function RoutineDetailPage() {
         fetch(`${BASE}/activities`),
       ]);
       if (!rRes.ok || !aRes.ok) throw new Error("Failed to load data");
-      const [rData, aData] = await Promise.all([rRes.json(), aRes.json()]);
-      setRoutines(rData);
-      setActivities(aData);
+      setRoutines(await rRes.json());
+      setActivities(await aRes.json());
       setPageError("");
     } catch (e) {
       setPageError(e.message || "Failed to load");
@@ -53,7 +45,6 @@ export default function RoutineDetailPage() {
       setLoading(false);
     }
   }
-
   useEffect(() => {
     load();
   }, []);
@@ -75,14 +66,11 @@ export default function RoutineDetailPage() {
           count: Number(count),
         }),
       });
-      if (!res.ok) {
-        const t = await res.text().catch(() => "");
-        throw new Error(t || "Add set failed");
-      }
+      if (!res.ok) throw new Error((await res.text()) || "Add set failed");
       setActivityId("");
       setCount(8);
       setAddSetError("");
-      await load(); // refresh sets
+      await load();
     } catch (e) {
       setAddSetError(e.message || "Add set failed");
     } finally {
@@ -98,13 +86,9 @@ export default function RoutineDetailPage() {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) {
-        const t = await res.text().catch(() => "");
-        throw new Error(t || "Delete set failed");
-      }
+      if (!res.ok) throw new Error((await res.text()) || "Delete set failed");
       await load();
     } catch (e) {
-      // simple alert for per-row error; keeps UI minimal
       alert(e.message || "Delete set failed");
     } finally {
       setDeletingSetId(null);
@@ -119,10 +103,8 @@ export default function RoutineDetailPage() {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) {
-        const t = await res.text().catch(() => "");
-        throw new Error(t || "Delete routine failed");
-      }
+      if (!res.ok)
+        throw new Error((await res.text()) || "Delete routine failed");
       navigate("/routines");
     } catch (e) {
       setDeleteRoutineError(e.message || "Delete routine failed");
@@ -145,7 +127,6 @@ export default function RoutineDetailPage() {
   return (
     <div className="stack">
       <Link to="/routines">← Back</Link>
-
       <h1>{routine.name}</h1>
       <p>
         <em>Goal:</em> {routine.goal}
@@ -213,7 +194,6 @@ export default function RoutineDetailPage() {
               ))}
             </select>
           </label>
-
           <label>
             Reps
             <input
@@ -224,7 +204,6 @@ export default function RoutineDetailPage() {
               required
             />
           </label>
-
           <button disabled={adding}>Add Set</button>
           {addSetError && <p className="error">{addSetError}</p>}
         </form>

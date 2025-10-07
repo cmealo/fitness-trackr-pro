@@ -8,7 +8,6 @@ export default function RoutinesPage() {
   const [routines, setRoutines] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState("");
-
   const [name, setName] = useState("");
   const [goal, setGoal] = useState("");
   const [createError, setCreateError] = useState("");
@@ -19,8 +18,7 @@ export default function RoutinesPage() {
       setLoading(true);
       const res = await fetch(`${BASE}/routines`);
       if (!res.ok) throw new Error("Failed to fetch routines");
-      const data = await res.json();
-      setRoutines(data);
+      setRoutines(await res.json());
       setPageError("");
     } catch (e) {
       setPageError(e.message || "Failed to load");
@@ -46,10 +44,8 @@ export default function RoutinesPage() {
         },
         body: JSON.stringify({ name, goal }),
       });
-      if (!res.ok) {
-        const t = await res.text().catch(() => "");
-        throw new Error(t || "Create routine failed");
-      }
+      if (!res.ok)
+        throw new Error((await res.text()) || "Create routine failed");
       setName("");
       setGoal("");
       setCreateError("");
@@ -72,7 +68,7 @@ export default function RoutinesPage() {
         <form onSubmit={onCreate} className="card">
           <h2>Create Routine</h2>
           <label>
-            Name
+            Name{" "}
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -80,7 +76,7 @@ export default function RoutinesPage() {
             />
           </label>
           <label>
-            Goal
+            Goal{" "}
             <input
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
