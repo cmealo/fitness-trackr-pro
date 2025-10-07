@@ -1,42 +1,28 @@
-import { useState } from "react";
-import { deleteActivity } from "../api/activities";
+// src/activities/ActivityList.jsx
+import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
-export default function ActivityList({ activities, syncActivities }) {
+export default function ActivityList({ activities /*, syncActivities*/ }) {
   return (
     <ul>
       {activities.map((activity) => (
-        <ActivityListItem
-          key={activity.id}
-          activity={activity}
-          syncActivities={syncActivities}
-        />
+        <ActivityListItem key={activity.id} activity={activity} />
       ))}
     </ul>
   );
 }
 
-function ActivityListItem({ activity, syncActivities }) {
-  const { token } = useAuth();
-
-  const [error, setError] = useState(null);
-
-  const tryDelete = async () => {
-    setError(null);
-
-    try {
-      await deleteActivity(token, activity.id);
-      syncActivities();
-    } catch (e) {
-      setError(e.message);
-    }
-  };
+function ActivityListItem({ activity }) {
+  const { token } = useAuth(); // you might use this to conditionally show things later
 
   return (
     <li>
-      <p>{activity.name}</p>
-      {token && <button onClick={tryDelete}>Delete</button>}
-      {error && <p role="alert">{error}</p>}
+      <h3>
+        <Link to={`/activities/${activity.id}`}>{activity.name}</Link>
+      </h3>
+      <p>{activity.description}</p>
+      {/* Delete button now lives on the single-activity page per rubric */}
+      {token ? null : null}
     </li>
   );
 }
