@@ -1,3 +1,4 @@
+// src/App.jsx
 import { Routes, Route } from "react-router-dom";
 import Layout from "./layout/Layout";
 
@@ -16,16 +17,15 @@ function Error404() {
 export default function App() {
   return (
     <Routes>
-      {/* Layout route wraps everything (Navbar + Outlet) */}
       <Route element={<Layout />}>
-        {/* Default page (you can replace with a real Home component later) */}
+        {/* choose what you want as your index/home */}
         <Route index element={<ActivitiesPage />} />
 
         {/* Activities */}
         <Route path="activities" element={<ActivitiesPage />} />
         <Route path="activities/:id" element={<ActivityDetailPage />} />
 
-        {/* Routines (Part 2) */}
+        {/* Routines */}
         <Route path="routines">
           <Route index element={<RoutinesPage />} />
           <Route path=":id" element={<RoutineDetailPage />} />
@@ -35,7 +35,7 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
 
-        {/* 404 fallback */}
+        {/* 404 */}
         <Route path="*" element={<Error404 />} />
       </Route>
     </Routes>
