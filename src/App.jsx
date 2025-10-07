@@ -1,5 +1,5 @@
 // src/App.jsx
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./layout/Layout";
 
 // Pages
@@ -18,8 +18,10 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        {/* choose what you want as your index/home */}
+        {/* Index (root) */}
         <Route index element={<ActivitiesPage />} />
+        {/* Also handle explicit "/" */}
+        <Route path="/" element={<Navigate to="/activities" replace />} />
 
         {/* Activities */}
         <Route path="activities" element={<ActivitiesPage />} />
@@ -35,7 +37,7 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
 
-        {/* 404 */}
+        {/* 404 fallback */}
         <Route path="*" element={<Error404 />} />
       </Route>
     </Routes>
